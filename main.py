@@ -2,7 +2,6 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from PyQt6 import uic
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -10,16 +9,18 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QTableWidgetItem,
 )
+from UI.add_edit_coffee_form_ui import Ui_AddEditCoffeeForm
+from UI.main_ui import Ui_MainWindow
 
 
-BASE_DIR = Path(__file__).parent
-DB_PATH = BASE_DIR / "coffee.sqlite"
+BASE_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+DB_PATH = BASE_DIR / "data" / "coffee.sqlite"
 
 
-class AddEditCoffeeForm(QDialog):
+class AddEditCoffeeForm(QDialog, Ui_AddEditCoffeeForm):
     def __init__(self, coffee_id=None, parent=None):
         super().__init__(parent)
-        uic.loadUi(str(BASE_DIR / "addEditCoffeeForm.ui"), self)
+        self.setupUi(self)
         self.coffee_id = coffee_id
         self.buttonBox.accepted.connect(self.save_coffee)
         self.buttonBox.rejected.connect(self.reject)
@@ -71,10 +72,10 @@ class AddEditCoffeeForm(QDialog):
         self.accept()
 
 
-class CoffeeWindow(QMainWindow):
+class CoffeeWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
-        uic.loadUi(str(BASE_DIR / "main.ui"), self)
+        self.setupUi(self)
         self.addButton.clicked.connect(self.add_coffee)
         self.editButton.clicked.connect(self.edit_coffee)
         self.load_coffee()
